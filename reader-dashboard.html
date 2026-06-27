@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Library — StoryVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Story<span>Verse</span></a>
+    <div class="nav-actions" style="margin-left:auto">
+      <span class="secure-badge">🔒 JWT Secured</span>
+      <button class="btn-ghost" onclick="Auth.logout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="readerAvatar">RD</div>
+      <div class="sidebar-name" id="readerName">Loading…</div>
+      <div class="sidebar-role" id="readerPlan">Free Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Reading</div>
+      <a href="#" class="active" onclick="showSection('library')"><span class="nav-icon">📚</span> My Library</a>
+      <a href="browse.html"><span class="nav-icon">🔍</span> Browse Stories</a>
+      <a href="#" onclick="showSection('player')"><span class="nav-icon">▶️</span> Now Playing</a>
+
+      <div class="sidebar-section">Account</div>
+      <a href="#" onclick="showSection('subscription')"><span class="nav-icon">💳</span> Subscription</a>
+      <a href="#" onclick="showSection('orders')"><span class="nav-icon">🛒</span> Purchase History</a>
+      <a href="#" onclick="showSection('profile')"><span class="nav-icon">👤</span> Profile</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ===== LIBRARY ===== -->
+    <div id="sec-library" class="dashboard-section active">
+      <div class="page-header">
+        <h1>My Library</h1>
+        <p>Your unlocked episodes and reading progress.</p>
+      </div>
+      <div id="libraryEmpty" class="empty-state hidden">
+        <div class="empty-icon">📖</div>
+        <h3>Your library is empty</h3>
+        <p>Browse stories and unlock your first episode.</p>
+        <a href="browse.html" class="btn-primary" style="display:inline-block;text-decoration:none;margin-top:1rem">Browse Stories</a>
+      </div>
+      <div class="stories-grid" id="libraryGrid"></div>
+    </div>
+
+    <!-- ===== PLAYER ===== -->
+    <div id="sec-player" class="dashboard-section">
+      <div class="page-header">
+        <h1>Story Player</h1>
+        <p>Listen and read along with your chosen voice.</p>
+      </div>
+      <div id="playerNoContent" class="empty-state">
+        <div class="empty-icon">🎧</div>
+        <h3>Nothing playing</h3>
+        <p>Select an episode from your library to begin.</p>
+      </div>
+      <div id="playerContent" class="hidden">
+        <div class="episode-player">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.5rem">
+            <div>
+              <div class="player-title" id="playerEpTitle">Episode Title</div>
+              <div class="player-meta" id="playerEpMeta">Story — Author</div>
+            </div>
+            <div>
+              <button class="btn-sm btn-sm-outline" onclick="closePlayer()">✕ Close</button>
+            </div>
+          </div>
+
+          <!-- Voice Selector -->
+          <div style="margin-bottom:1.25rem">
+            <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.5rem">Voice Tone</div>
+            <div class="voice-selector" id="voiceSelector">
+              <button class="voice-btn active" onclick="setVoice('dramatic',this)">Dramatic</button>
+              <button class="voice-btn" onclick="setVoice('calm',this)">Calm</button>
+              <button class="voice-btn" onclick="setVoice('energetic',this)">Energetic</button>
+              <button class="voice-btn" onclick="setVoice('whispery',this)">Whispery</button>
+              <button class="voice-btn" onclick="setVoice('narrator',this)">Classic Narrator</button>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="player-controls">
+            <button class="player-btn secondary" onclick="skipBack()" title="−15s">⏮</button>
+            <button class="player-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <button class="player-btn secondary" onclick="skipForward()" title="+15s">⏭</button>
+            <div class="player-progress" id="playerProgressBar" onclick="seekPlayer(event)">
+              <div class="player-progress-fill" id="playerProgressFill" style="width:0%"></div>
+            </div>
+            <span class="player-time" id="playerTime">0:00 / 0:00</span>
+          </div>
+
+          <!-- Transcript toggle -->
+          <button class="btn-sm btn-sm-outline" onclick="toggleTranscript()" style="margin-bottom:0.5rem">📄 Toggle Transcript</button>
+          <div class="transcript-area" id="transcriptArea" style="display:none"></div>
+        </div>
+
+        <!-- Rating -->
+        <div class="card" style="margin-bottom:1.5rem">
+          <div class="card-header"><h3>Rate This Episode</h3></div>
+          <div class="card-body">
+            <div class="rating-stars" id="episodeRatingStars">
+              <span class="star" onclick="setRating(1)">★</span>
+              <span class="star" onclick="setRating(2)">★</span>
+              <span class="star" onclick="setRating(3)">★</span>
+              <span class="star" onclick="setRating(4)">★</span>
+              <span class="star" onclick="setRating(5)">★</span>
+            </div>
+            <textarea id="reviewText" rows="3" placeholder="Leave a review (optional)…" style="margin-top:1rem"></textarea>
+            <button class="btn-primary" style="margin-top:0.75rem" onclick="submitReview()">Submit Review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SUBSCRIPTION ===== -->
+    <div id="sec-subscription" class="dashboard-section">
+      <div class="page-header">
+        <h1>Subscription</h1>
+        <p>Manage your plan and payment method.</p>
+      </div>
+      <div id="currentPlanCard" class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><h3>Current Plan</h3></div>
+        <div class="card-body" id="currentPlanBody">Loading…</div>
+      </div>
+
+      <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:1.25rem">Change Plan</h3>
+      <div class="plans-row">
+        <div class="plan-card" onclick="selectReaderPlan('free')">
+          <div class="plan-badge">Free</div>
+          <div class="plan-price">£0<span>/mo</span></div>
+          <ul><li>✓ 3 free episodes/month</li><li>✓ Browse all stories</li><li>✗ Audio narration</li></ul>
+          <button class="btn-plan">Select</button>
+        </div>
+        <div class="plan-card" onclick="selectReaderPlan('explorer')">
+          <div class="plan-badge">Explorer</div>
+          <div class="plan-price">£10.99<span>/mo</span></div>
+          <ul><li>✓ 20 episodes/month</li><li>✓ Audio + 2 voices</li><li>✓ Transcripts</li></ul>
+          <button class="btn-plan">Select</button>
+        </div>
+        <div class="plan-card featured-plan" onclick="selectReaderPlan('adventurer')">
+          <div class="plan-badge">Adventurer</div>
+          <div class="plan-price">£40.99<span>/mo</span></div>
+          <ul><li>✓ 100 episodes/month</li><li>✓ All voice styles</li><li>✓ Early access</li></ul>
+          <button class="btn-plan btn-plan-featured">Most Popular</button>
+        </div>
+        <div class="plan-card" onclick="selectReaderPlan('unlimited')">
+          <div class="plan-badge">Unlimited</div>
+          <div class="plan-price">£99.99<span>/mo</span></div>
+          <ul><li>✓ Unlimited episodes</li><li>✓ Exclusive content</li><li>✓ Creator discounts</li></ul>
+          <button class="btn-plan">Select</button>
+        </div>
+      </div>
+
+      <div id="paygSection" style="margin-top:2rem">
+        <div class="card">
+          <div class="card-header"><h3>Pay As You Go — Top Up</h3></div>
+          <div class="card-body">
+            <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1.25rem">Add credit to your PAYG wallet. Episode prices vary by creator rating.</p>
+            <div class="form-group" style="max-width:300px">
+              <label>Top-up Amount</label>
+              <select id="paygAmount">
+                <option value="500">£5.00</option>
+                <option value="1000">£10.00</option>
+                <option value="2000">£20.00</option>
+                <option value="5000">£50.00</option>
+              </select>
+            </div>
+            <div id="card-element-payg" style="margin-bottom:1rem"></div>
+            <button class="btn-primary" onclick="topUpPayg()">Add Credit via Stripe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ORDERS ===== -->
+    <div id="sec-orders" class="dashboard-section">
+      <div class="page-header"><h1>Purchase History</h1><p>All your unlocked episodes.</p></div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table class="data-table">
+            <thead><tr><th>Episode</th><th>Story</th><th>Author</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="readerOrdersBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem">No purchases yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE ===== -->
+    <div id="sec-profile" class="dashboard-section">
+      <div class="page-header"><h1>Profile</h1><p>Manage your reader account.</p></div>
+      <div class="card" style="max-width:560px">
+        <div class="card-body">
+          <div class="form-group"><label>Display Name</label><input type="text" id="readerDisplayName"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="readerEmail"></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="readerNewPwd" placeholder="Leave blank to keep current"></div>
+          <div class="form-group"><label>Preferred Voice</label>
+            <select id="readerVoicePref">
+              <option value="dramatic">Dramatic</option>
+              <option value="calm">Calm</option>
+              <option value="energetic">Energetic</option>
+              <option value="whispery">Whispery</option>
+              <option value="narrator">Classic Narrator</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="saveReaderProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="globalToast" class="toast"></div>
+<script src="js/auth.js"></script>
+<script src="js/reader-dashboard.js"></script>
+</body>
+</html>

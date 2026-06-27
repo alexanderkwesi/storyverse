@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browse Stories — StoryVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.browse-header { background: var(--ink); padding: 5rem 0 3rem; }
+.browse-header h1 { font-family: var(--font-display); font-size: 3rem; color: white; margin-bottom: 0.5rem; }
+.browse-header p { color: rgba(255,255,255,0.55); }
+.filter-bar {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 1rem 0; position: sticky; top: 68px; z-index: 50;
+  box-shadow: var(--shadow);
+}
+.filter-inner { max-width:1200px; margin:0 auto; padding:0 2rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+.filter-select {
+  padding: 0.45rem 1rem; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface);
+  font-family: var(--font-body); font-size: 0.875rem;
+  cursor: pointer; color: var(--text);
+}
+.search-input {
+  flex: 1; max-width: 340px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-family: var(--font-body); font-size: 0.875rem;
+  outline: none;
+}
+.search-input:focus { border-color: var(--gold); }
+.browse-main { padding: 3rem 0; background: var(--surface); min-height: 60vh; }
+.story-meta-row { display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+.payg-price-tag {
+  background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold); font-family: var(--font-mono); font-size: 0.75rem;
+  padding: 0.15rem 0.5rem; border-radius: 6px;
+}
+.unlock-btn {
+  width: 100%; margin-top: 1rem;
+  background: var(--ink); color: white;
+  border: none; padding: 0.6rem; border-radius: 8px;
+  font-family: var(--font-body); font-size: 0.875rem;
+  cursor: pointer; transition: var(--transition);
+}
+.unlock-btn:hover { background: var(--gold); color: var(--ink); }
+.sub-badge {
+  background: #dcfce7; color: #16a34a;
+  font-size: 0.7rem; padding: 0.15rem 0.5rem;
+  border-radius: 6px; font-weight: 600;
+}
+</style>
+</head>
+<body>
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Story<span>Verse</span></a>
+    <div class="nav-links">
+      <a href="browse.html" class="active">Browse</a>
+      <a href="pricing.html">Pricing</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <button class="btn-ghost" onclick="openModal('loginModal')">Sign In</button>
+      <button class="btn-primary" onclick="openModal('registerModal')">Join Free</button>
+    </div>
+  </div>
+</nav>
+
+<div class="browse-header">
+  <div class="container">
+    <h1>Discover Stories</h1>
+    <p>Thousands of serialised creations across every genre, by independent writers worldwide.</p>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-inner">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search stories, authors…" oninput="filterStories()">
+    <select class="filter-select" id="genreFilter" onchange="filterStories()">
+      <option value="">All Genres</option>
+      <option>Fantasy</option><option>Sci-Fi</option><option>Thriller</option>
+      <option>Romance</option><option>Mystery</option><option>Literary Fiction</option>
+      <option>Horror</option><option>Historical</option>
+    </select>
+    <select class="filter-select" id="sortFilter" onchange="filterStories()">
+      <option value="rating">Top Rated</option>
+      <option value="newest">Newest</option>
+      <option value="price_asc">Lowest Price</option>
+      <option value="price_desc">Highest Price</option>
+    </select>
+    <select class="filter-select" id="accessFilter" onchange="filterStories()">
+      <option value="">All Access</option>
+      <option value="sub">Subscription Included</option>
+      <option value="payg">Pay As You Go</option>
+    </select>
+  </div>
+</div>
+
+<div class="browse-main">
+  <div class="container">
+    <div id="browseGrid" class="stories-grid"></div>
+    <div id="loadMoreWrap" style="text-align:center;margin-top:3rem">
+      <button class="btn-ghost" style="color:var(--text);border-color:var(--border)" onclick="loadMore()">Load More Stories</button>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODE MODAL (unlock / buy) -->
+<div class="modal-overlay" id="episodeModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('episodeModal')">✕</button>
+    <div id="episodeModalContent"></div>
+  </div>
+</div>
+
+<!-- Payment element container -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    <h2>Unlock Episode</h2>
+    <p class="modal-sub" id="paymentDesc">Pay securely via Stripe</p>
+    <div id="card-element-browse" style="padding:0.75rem;border:2px solid var(--border);border-radius:8px;margin-bottom:1rem"></div>
+    <button class="btn-primary full" id="confirmPayBtn" onclick="confirmEpisodePayment()">Pay & Unlock</button>
+    <div class="secure-badge" style="margin:0.75rem auto;display:flex;justify-content:center">🔒 Secured by Stripe</div>
+  </div>
+</div>
+
+<div id="loginModal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>Welcome Back</h2>
+    <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPassword"></div>
+    <button class="btn-primary full" onclick="handleLogin()">Sign In</button>
+  </div>
+</div>
+
+<div id="registerModal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+    <h2>Join Free</h2>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="regFirst"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="regLast"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="regEmail"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="regPassword"></div>
+    <div class="form-group"><label>Plan</label>
+      <select id="regPlan"><option value="free">Free — £0</option><option value="explorer">Explorer — £10.99/mo</option><option value="adventurer">Adventurer — £40.99/mo</option><option value="unlimited">Unlimited — £99.99/mo</option></select>
+    </div>
+    <button class="btn-primary full" onclick="handleRegister('reader')">Create Account</button>
+  </div>
+</div>
+
+<div id="globalToast" class="toast"></div>
+<script src="js/auth.js"></script>
+<script src="js/browse.js"></script>
+</body>
+</html>

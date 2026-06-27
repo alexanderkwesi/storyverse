@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Dashboard — StoryVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Story<span>Verse</span></a>
+    <div class="nav-links">
+      <a href="creator-dashboard.html" class="active">Dashboard</a>
+    </div>
+    <div class="nav-actions">
+      <span class="secure-badge">🔒 JWT Secured</span>
+      <button class="btn-ghost" onclick="Auth.logout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="creatorSidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="creatorAvatar">JN</div>
+      <div class="sidebar-name" id="creatorName">Loading…</div>
+      <div class="sidebar-role">Creator</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="#" class="active" onclick="showSection('overview')"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="#" onclick="showSection('wallet')"><span class="nav-icon">💰</span> Wallet</a>
+
+      <div class="sidebar-section">Content</div>
+      <a href="#" onclick="showSection('inventory')"><span class="nav-icon">📚</span> My Stories</a>
+      <a href="#" onclick="showSection('upload')"><span class="nav-icon">⬆️</span> Upload Episode</a>
+      <a href="#" onclick="showSection('pricing')"><span class="nav-icon">🏷️</span> Pricing</a>
+
+      <div class="sidebar-section">Business</div>
+      <a href="#" onclick="showSection('orders')"><span class="nav-icon">🛒</span> Orders</a>
+      <a href="#" onclick="showSection('reviews')"><span class="nav-icon">⭐</span> Reviews</a>
+      <a href="#" onclick="showSection('profile')"><span class="nav-icon">👤</span> Profile</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ===== OVERVIEW ===== -->
+    <div id="sec-overview" class="dashboard-section active">
+      <div class="page-header">
+        <h1>Welcome Back, <span id="welcomeName">Creator</span></h1>
+        <p>Here's how your stories are performing today.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-icon">💰</div>
+          <div class="stat-card-label">Total Earnings</div>
+          <div class="stat-card-value" id="statEarnings">£0.00</div>
+          <div class="stat-card-sub">This month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">📖</div>
+          <div class="stat-card-label">Episodes Sold</div>
+          <div class="stat-card-value" id="statSold">0</div>
+          <div class="stat-card-sub">All time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">📚</div>
+          <div class="stat-card-label">Published Stories</div>
+          <div class="stat-card-value" id="statStories">0</div>
+          <div class="stat-card-sub">Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">⭐</div>
+          <div class="stat-card-label">Avg. Rating</div>
+          <div class="stat-card-value" id="statRating">—</div>
+          <div class="stat-card-sub">From reviews</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">👥</div>
+          <div class="stat-card-label">Followers</div>
+          <div class="stat-card-value" id="statFollowers">0</div>
+          <div class="stat-card-sub">Readers</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Recent Sales</h3></div>
+          <div class="card-body">
+            <table class="data-table" id="recentSalesTable">
+              <thead><tr><th>Episode</th><th>Buyer</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody id="recentSalesBody"><tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Top Stories by Revenue</h3></div>
+          <div class="card-body" id="topStoriesChart">
+            <div class="bar-chart" id="revenueChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== WALLET ===== -->
+    <div id="sec-wallet" class="dashboard-section">
+      <div class="page-header">
+        <h1>Wallet</h1>
+        <p>Manage your earnings and payouts.</p>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-balance-label">Available Balance</div>
+        <div class="wallet-balance" id="walletBalance">£0.00</div>
+        <div style="font-size:0.8rem;color:rgba(255,255,255,0.45);margin-top:0.25rem">Platform fee (2.5%) already deducted</div>
+        <div class="wallet-actions">
+          <button class="btn-wallet btn-wallet-primary" onclick="requestPayout()">Withdraw to Bank</button>
+          <button class="btn-wallet btn-wallet-ghost" onclick="showSection('orders')">View Transactions</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Payout History</h3></div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Method</th></tr></thead>
+              <tbody id="payoutHistoryBody">
+                <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No payouts yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Bank Account</h3><button class="btn-sm" onclick="showEditBank()">Edit</button></div>
+          <div class="card-body" id="bankDetails">
+            <p style="color:var(--text-muted);font-size:0.9rem">No bank account connected. <a href="#" onclick="showEditBank()">Add account →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD BANK ACCOUNT FORM -->
+      <div id="bankForm" class="card hidden" style="margin-top:1.5rem">
+        <div class="card-header"><h3>Connect Bank Account</h3></div>
+        <div class="card-body">
+          <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:1.5rem">Your bank details are encrypted and processed securely via Stripe Connect.</p>
+          <div class="form-row">
+            <div class="form-group"><label>Account Holder Name</label><input type="text" id="bankName" placeholder="Jane Doe"></div>
+            <div class="form-group"><label>Sort Code</label><input type="text" id="bankSort" placeholder="00-00-00"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Account Number</label><input type="text" id="bankAccNum" placeholder="12345678"></div>
+            <div class="form-group"><label>Bank Name</label><input type="text" id="bankBankName" placeholder="Barclays"></div>
+          </div>
+          <button class="btn-primary" onclick="saveBankAccount()">Save Bank Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INVENTORY ===== -->
+    <div id="sec-inventory" class="dashboard-section">
+      <div class="page-header">
+        <h1>My Stories</h1>
+        <p>Manage your published content and episodes.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem">
+        <button class="btn-primary" onclick="showSection('upload')">+ Upload New Episode</button>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table class="data-table" id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Story / Episode</th>
+                <th>Genre</th>
+                <th>Price</th>
+                <th>Sales</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem">No stories yet. <a href="#" onclick="showSection('upload')">Upload your first episode →</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== UPLOAD ===== -->
+    <div id="sec-upload" class="dashboard-section">
+      <div class="page-header">
+        <h1>Upload Episode</h1>
+        <p>Add a new chapter or episode to an existing story, or start a new one.</p>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group">
+            <label>Story</label>
+            <select id="uploadStorySelect">
+              <option value="new">— Create New Story —</option>
+            </select>
+          </div>
+          <div id="newStoryFields">
+            <div class="form-row">
+              <div class="form-group"><label>Story Title</label><input type="text" id="storyTitle" placeholder="The Obsidian Crown"></div>
+              <div class="form-group">
+                <label>Genre</label>
+                <select id="storyGenre">
+                  <option>Fantasy</option><option>Sci-Fi</option><option>Thriller</option>
+                  <option>Romance</option><option>Mystery</option><option>Literary Fiction</option>
+                  <option>Horror</option><option>Historical</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Story Description</label><textarea id="storyDesc" rows="3" placeholder="A brief synopsis…"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Episode Number</label><input type="number" id="epNumber" value="1" min="1"></div>
+            <div class="form-group"><label>Episode Title</label><input type="text" id="epTitle" placeholder="Chapter 1: The Beginning"></div>
+          </div>
+          <div class="form-group">
+            <label>Episode Price (£)</label>
+            <input type="number" id="epPrice" step="0.01" min="0.49" value="1.99" placeholder="1.99">
+            <small style="color:var(--text-muted);font-size:0.75rem">Minimum £0.49. Pay-as-you-go price adjusts by your rating.</small>
+          </div>
+          <div class="form-group">
+            <label>Content</label>
+            <textarea id="epContent" rows="12" placeholder="Paste your episode content here… (min 500 words)"></textarea>
+          </div>
+          <div class="upload-zone" id="coverUpload" onclick="document.getElementById('coverFile').click()">
+            <div class="upload-icon">🖼️</div>
+            <h3>Upload Cover Image</h3>
+            <p>PNG, JPG up to 5MB. Recommended: 800×1200px</p>
+            <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="previewCover(this)">
+          </div>
+          <img id="coverPreview" src="" alt="" style="max-height:160px;border-radius:8px;margin-top:1rem;display:none">
+          <div style="display:flex;gap:1rem;margin-top:1.5rem">
+            <button class="btn-primary" onclick="uploadEpisode()">Publish Episode</button>
+            <button class="btn-ghost" style="color:var(--text)" onclick="saveDraft()">Save as Draft</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PRICING ===== -->
+    <div id="sec-pricing" class="dashboard-section">
+      <div class="page-header">
+        <h1>Pricing Manager</h1>
+        <p>Set and manage episode prices. Higher-rated stories command higher pay-as-you-go prices.</p>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><h3>Pay-As-You-Go Multiplier</h3></div>
+        <div class="card-body">
+          <div class="payg-explainer">
+            <div class="payg-row"><span>Base price × Rating multiplier = Suggested PAYG price</span></div>
+            <div class="payg-tiers">
+              <div class="payg-tier"><span class="tier-rating">★ 1–2</span><span class="tier-mult">×1.0</span><span class="tier-desc">Base price only</span></div>
+              <div class="payg-tier"><span class="tier-rating">★ 3</span><span class="tier-mult">×1.25</span><span class="tier-desc">+25% premium</span></div>
+              <div class="payg-tier"><span class="tier-rating">★ 4</span><span class="tier-mult">×1.5</span><span class="tier-desc">+50% premium</span></div>
+              <div class="payg-tier active-tier"><span class="tier-rating">★ 5</span><span class="tier-mult">×2.0</span><span class="tier-desc">+100% premium</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Episode Prices</h3></div>
+        <div class="card-body" style="padding:0">
+          <table class="data-table" id="pricingTable">
+            <thead><tr><th>Episode</th><th>Base Price</th><th>PAYG Price</th><th>Subscription Included?</th><th>Actions</th></tr></thead>
+            <tbody id="pricingBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem">No episodes yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ORDERS ===== -->
+    <div id="sec-orders" class="dashboard-section">
+      <div class="page-header">
+        <h1>Orders & Transactions</h1>
+        <p>All sales and platform fee breakdowns.</p>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table class="data-table">
+            <thead><tr><th>Order ID</th><th>Episode</th><th>Buyer</th><th>Gross</th><th>Platform (2.5%)</th><th>Your Earning</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="ordersBody">
+              <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:2rem">No orders yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REVIEWS ===== -->
+    <div id="sec-reviews" class="dashboard-section">
+      <div class="page-header">
+        <h1>Reviews</h1>
+        <p>See what readers and fellow creators are saying.</p>
+      </div>
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-card-label">Overall Rating</div><div class="stat-card-value" id="overallRating">—</div><div class="stat-card-sub">From all reviews</div></div>
+        <div class="stat-card"><div class="stat-card-label">Peer Reviews</div><div class="stat-card-value" id="peerReviewCount">0</div><div class="stat-card-sub">From other creators</div></div>
+        <div class="stat-card"><div class="stat-card-label">Reader Reviews</div><div class="stat-card-value" id="readerReviewCount">0</div><div class="stat-card-sub">From subscribers/PAYG</div></div>
+      </div>
+      <div id="reviewsList" class="reviews-list">
+        <div style="text-align:center;color:var(--text-muted);padding:3rem">No reviews yet — keep publishing!</div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE ===== -->
+    <div id="sec-profile" class="dashboard-section">
+      <div class="page-header">
+        <h1>Profile Settings</h1>
+        <p>Manage your public creator profile.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Creator Profile</h3></div>
+          <div class="card-body">
+            <div class="profile-avatar-edit" onclick="document.getElementById('avatarFile').click()">
+              <div class="profile-avatar-large" id="profileAvatarLarge">JN</div>
+              <div class="avatar-edit-hint">Click to change</div>
+              <input type="file" id="avatarFile" accept="image/*" style="display:none">
+            </div>
+            <div class="form-group"><label>Pen Name</label><input type="text" id="profilePen" placeholder="J. Nightshade"></div>
+            <div class="form-group"><label>Bio</label><textarea id="profileBio" rows="4" placeholder="Tell readers about yourself…"></textarea></div>
+            <div class="form-group"><label>Genre Speciality</label><input type="text" id="profileGenre" placeholder="Fantasy, Thriller"></div>
+            <div class="form-group"><label>Website / Social</label><input type="url" id="profileSocial" placeholder="https://yoursite.com"></div>
+            <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Account & Security</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label>Email Address</label><input type="email" id="profileEmail"></div>
+            <div class="form-group"><label>New Password</label><input type="password" id="profileNewPwd" placeholder="Leave blank to keep current"></div>
+            <div class="form-group"><label>Confirm New Password</label><input type="password" id="profileConfirmPwd"></div>
+            <div class="form-group">
+              <label>Creator Subscription Plan</label>
+              <select id="profilePlan">
+                <option value="basic">Basic — £0/mo</option>
+                <option value="standard">Standard — £10.99/mo</option>
+                <option value="pro">Pro — £29.99/mo</option>
+              </select>
+            </div>
+            <div id="planStripeEl"></div>
+            <button class="btn-primary" onclick="saveAccountSettings()">Save Settings</button>
+            <hr style="margin:1.5rem 0;border-color:var(--border)">
+            <button class="btn-danger" onclick="if(confirm('Are you sure?')) Auth.logout()">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="globalToast" class="toast"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/creator-dashboard.js"></script>
+</body>
+</html>

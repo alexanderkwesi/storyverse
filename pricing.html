@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — StoryVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.pricing-hero { background: var(--ink); padding: 6rem 0 4rem; text-align: center; }
+.pricing-hero h1 { font-family: var(--font-display); font-size: clamp(2.5rem,6vw,4rem); color: white; margin-bottom: 1rem; }
+.pricing-hero p { color: rgba(255,255,255,0.55); font-size: 1.1rem; max-width: 480px; margin: 0 auto; }
+.pricing-section { padding: 5rem 0; background: var(--surface-warm); }
+.pricing-toggle { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 3rem; }
+.toggle-btn { padding: 0.5rem 1.5rem; border-radius: 100px; border: 2px solid var(--border); background: transparent; cursor: pointer; font-family: var(--font-body); font-weight: 600; font-size: 0.875rem; transition: var(--transition); }
+.toggle-btn.active { background: var(--ink); border-color: var(--ink); color: white; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+.plan-card-full {
+  background: var(--white); border-radius: var(--radius-lg); padding: 2.5rem 2rem;
+  border: 2px solid var(--border); transition: var(--transition); position: relative;
+}
+.plan-card-full:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.plan-card-full.featured { background: var(--ink); color: white; border-color: var(--gold); }
+.popular-tag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; padding: 0.25rem 1rem; border-radius: 100px; white-space: nowrap; }
+.plan-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+.plan-card-full.featured .plan-name { color: var(--gold); }
+.plan-big-price { font-family: var(--font-display); font-size: 3rem; font-weight: 900; line-height: 1; margin-bottom: 0.25rem; }
+.plan-per { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 2rem; }
+.plan-card-full.featured .plan-per { color: rgba(255,255,255,0.5); }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+.plan-features li { font-size: 0.875rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+.plan-features li::before { content: '✓'; color: var(--teal); font-weight: 700; flex-shrink: 0; margin-top: 0.05em; }
+.plan-features li.no::before { content: '✗'; color: var(--text-light); }
+.plan-card-full.featured .plan-features li { color: rgba(255,255,255,0.7); }
+.plan-card-full.featured .plan-features li::before { color: var(--gold); }
+
+/* PAYG SECTION */
+.payg-full-section { padding: 5rem 0; background: var(--surface); }
+.payg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+.payg-band { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; transition: var(--transition); }
+.payg-band:hover { border-color: var(--gold); }
+.payg-band:last-child { background: var(--ink); color: white; border-color: var(--gold); }
+.payg-stars { font-size: 1.2rem; color: var(--gold); margin-bottom: 0.5rem; }
+.payg-mult { font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; }
+.payg-band:last-child .payg-mult { color: var(--gold); }
+.payg-example { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+.payg-band:last-child .payg-example { color: rgba(255,255,255,0.5); }
+
+/* CREATOR PLANS */
+.creator-plans-section { padding: 5rem 0; background: var(--ink-soft); }
+.creator-plans-section h2 { text-align: center; font-family: var(--font-display); font-size: 2.5rem; color: white; margin-bottom: 0.75rem; }
+.creator-plans-section .section-sub { text-align: center; color: rgba(255,255,255,0.5); }
+.creator-plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+.creator-plan { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 2rem; color: white; transition: var(--transition); }
+.creator-plan:hover { border-color: var(--gold); }
+.creator-plan .plan-name { color: rgba(255,255,255,0.4); }
+.creator-plan .plan-big-price { color: white; }
+.creator-fee { background: rgba(201,168,76,0.1); border-radius: 8px; padding: 0.5rem 1rem; text-align: center; font-size: 0.875rem; color: var(--gold); margin-bottom: 1.5rem; font-family: var(--font-mono); }
+.creator-plan ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2rem; }
+.creator-plan li { font-size: 0.875rem; color: rgba(255,255,255,0.65); }
+.creator-plan li::before { content: '✓ '; color: var(--gold); }
+
+/* FAQ */
+.faq-section { padding: 5rem 0; background: var(--surface-warm); }
+.faq-section h2 { font-family: var(--font-display); font-size: 2rem; text-align: center; margin-bottom: 3rem; }
+.faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.faq-item { background: white; border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--border); }
+.faq-item h4 { font-family: var(--font-display); font-size: 1rem; margin-bottom: 0.5rem; }
+.faq-item p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+
+@media (max-width: 768px) {
+  .payg-grid { grid-template-columns: 1fr 1fr; }
+  .creator-plans-grid { grid-template-columns: 1fr; }
+  .faq-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Story<span>Verse</span></a>
+    <div class="nav-links"><a href="browse.html">Browse</a><a href="pricing.html" class="active">Pricing</a><a href="#creator-plans-section">For Creators</a></div>
+    <div class="nav-actions">
+      <button class="btn-ghost" onclick="location.href='index.html'">Sign In</button>
+      <button class="btn-primary" onclick="location.href='index.html'">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="pricing-hero">
+  <div class="container">
+    <h1>Transparent Pricing.<br>For Readers & Creators.</h1>
+    <p>Start free. Scale as you grow. Pay only for what you love.</p>
+  </div>
+</div>
+
+<!-- READER PLANS -->
+<section class="pricing-section">
+  <div class="container">
+    <h2 class="section-title centered">Reader Plans</h2>
+    <p class="section-sub centered">All plans include access to community reviews and ratings.</p>
+
+    <div class="pricing-toggle">
+      <button class="toggle-btn active" onclick="setFreq('monthly', this)">Monthly</button>
+      <button class="toggle-btn" onclick="setFreq('annual', this)">Annual (save 20%)</button>
+    </div>
+
+    <div class="plans-grid">
+      <div class="plan-card-full">
+        <div class="plan-name">Free</div>
+        <div class="plan-big-price">£0</div>
+        <div class="plan-per">forever free</div>
+        <ul class="plan-features">
+          <li>3 free episodes per month</li>
+          <li>Browse all stories</li>
+          <li>Community reviews</li>
+          <li>Follow creators</li>
+          <li class="no">Audio narration</li>
+          <li class="no">Transcripts</li>
+          <li class="no">Voice selection</li>
+        </ul>
+        <button class="btn-plan" onclick="location.href='index.html'">Get Started</button>
+      </div>
+
+      <div class="plan-card-full">
+        <div class="plan-name">Explorer</div>
+        <div class="plan-big-price" data-monthly="£10.99" data-annual="£8.79">£10.99</div>
+        <div class="plan-per">per month</div>
+        <ul class="plan-features">
+          <li>20 episodes per month</li>
+          <li>Audio narration</li>
+          <li>2 voice styles</li>
+          <li>Episode transcripts</li>
+          <li>Follow creators</li>
+          <li class="no">Early access</li>
+          <li class="no">Creator discounts</li>
+        </ul>
+        <button class="btn-plan" onclick="location.href='index.html'">Choose Explorer</button>
+      </div>
+
+      <div class="plan-card-full featured">
+        <div class="popular-tag">MOST POPULAR</div>
+        <div class="plan-name">Adventurer</div>
+        <div class="plan-big-price" data-monthly="£40.99" data-annual="£32.79">£40.99</div>
+        <div class="plan-per" style="color:rgba(255,255,255,0.5)">per month</div>
+        <ul class="plan-features">
+          <li>100 episodes per month</li>
+          <li>All 5 voice styles</li>
+          <li>Downloadable transcripts</li>
+          <li>Early episode access</li>
+          <li>Priority support</li>
+          <li>Creator notifications</li>
+          <li class="no">Exclusive content</li>
+        </ul>
+        <button class="btn-plan btn-plan-featured" onclick="location.href='index.html'">Choose Adventurer</button>
+      </div>
+
+      <div class="plan-card-full">
+        <div class="plan-name">Unlimited</div>
+        <div class="plan-big-price" data-monthly="£99.99" data-annual="£79.99">£99.99</div>
+        <div class="plan-per">per month</div>
+        <ul class="plan-features">
+          <li>Unlimited episodes</li>
+          <li>All voice styles</li>
+          <li>Exclusive content</li>
+          <li>Creator discount codes</li>
+          <li>VIP support</li>
+          <li>Beta features access</li>
+          <li>Annual wrap-up reports</li>
+        </ul>
+        <button class="btn-plan" onclick="location.href='index.html'">Go Unlimited</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAYG -->
+<section class="payg-full-section">
+  <div class="container">
+    <h2 class="section-title">Pay As You Go</h2>
+    <p style="color:var(--text-muted);max-width:560px">No subscription? No problem. Buy individual episodes at prices that reflect the creator's quality rating. Top up your balance with Stripe and spend as you go.</p>
+    <div class="payg-grid">
+      <div class="payg-band">
+        <div class="payg-stars">★★</div>
+        <div class="payg-mult">×1.0</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem">Rating 1–2</div>
+        <div class="payg-example">£1.99 base → £1.99</div>
+      </div>
+      <div class="payg-band">
+        <div class="payg-stars">★★★</div>
+        <div class="payg-mult">×1.25</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem">Rating 3</div>
+        <div class="payg-example">£1.99 base → £2.49</div>
+      </div>
+      <div class="payg-band">
+        <div class="payg-stars">★★★★</div>
+        <div class="payg-mult">×1.5</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem">Rating 4</div>
+        <div class="payg-example">£1.99 base → £2.99</div>
+      </div>
+      <div class="payg-band">
+        <div class="payg-stars">★★★★★</div>
+        <div class="payg-mult">×2.0</div>
+        <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:0.25rem">Rating 4.5+</div>
+        <div class="payg-example">£1.99 base → £3.98</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREATOR PLANS -->
+<section class="creator-plans-section" id="creator-plans-section" >
+  <div class="container">
+    <h2>Creator Plans</h2>
+    <p class="section-sub">Publish, earn, and grow your audience.</p>
+    <div class="creator-plans-grid">
+      <div class="creator-plan">
+        <div class="plan-name">Basic</div>
+        <div class="plan-big-price">£0</div>
+        <div class="plan-per" style="color:rgba(255,255,255,0.4)">per month</div>
+        <div class="creator-fee">5% platform fee per sale</div>
+        <ul>
+          <li>Unlimited story uploads</li>
+          <li>Basic dashboard</li>
+          <li>Wallet & payouts</li>
+          <li>Reader reviews</li>
+        </ul>
+        <button class="btn-plan" onclick="location.href='index.html'">Start Free</button>
+      </div>
+      <div class="creator-plan" style="border-color:rgba(201,168,76,0.3)">
+        <div class="plan-name">Standard</div>
+        <div class="plan-big-price">£10.99</div>
+        <div class="plan-per" style="color:rgba(255,255,255,0.4)">per month</div>
+        <div class="creator-fee">3% platform fee per sale</div>
+        <ul>
+          <li>Everything in Basic</li>
+          <li>Analytics dashboard</li>
+          <li>Peer review access</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn-plan" onclick="location.href='index.html'">Choose Standard</button>
+      </div>
+      <div class="creator-plan" style="border-color:var(--gold);background:rgba(201,168,76,0.06)">
+        <div class="plan-name">Pro</div>
+        <div class="plan-big-price">£29.99</div>
+        <div class="plan-per" style="color:rgba(255,255,255,0.4)">per month</div>
+        <div class="creator-fee">2.5% platform fee per sale</div>
+        <ul>
+          <li>Everything in Standard</li>
+          <li>Featured story placement</li>
+          <li>Revenue analytics</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <button class="btn-plan btn-plan-featured" onclick="location.href='index.html'">Go Pro</button>
+      </div>
+    </div>
+    <p style="text-align:center;color:rgba(255,255,255,0.35);font-size:0.875rem;margin-top:2rem">StoryVerse retains 2.5% of all sales regardless of creator plan. The remaining platform fee is the creator plan surcharge.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-grid">
+      <div class="faq-item"><h4>How does PAYG pricing work?</h4><p>Pay-as-you-go prices are set by creators and then multiplied based on their average star rating. A 5-star creator charges double the base price — reflecting their quality.</p></div>
+      <div class="faq-item"><h4>When do creators get paid?</h4><p>Creators can request a payout at any time from their wallet. Funds arrive in 2–3 business days via bank transfer or Stripe Connect. The minimum payout is £5.</p></div>
+      <div class="faq-item"><h4>What is the 2.5% platform fee?</h4><p>StoryVerse retains 2.5% of every sale to maintain the platform, payment infrastructure, and content moderation. Creators always see exactly what they earn per sale.</p></div>
+      <div class="faq-item"><h4>Can I cancel my subscription anytime?</h4><p>Yes. Cancel at any time from your dashboard. Your plan stays active until the end of the billing period with no pro-rated refunds.</p></div>
+      <div class="faq-item"><h4>What voice styles are available?</h4><p>StoryVerse offers Dramatic, Calm, Energetic, Whispery, and Classic Narrator voices. Explorer plan gets 2; Adventurer and above unlock all 5.</p></div>
+      <div class="faq-item"><h4>Are transcripts available?</h4><p>Yes — Explorer plans and above receive live scrolling transcripts that highlight along with the audio. Adventurer and Unlimited subscribers can also download them.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom"><p>© 2025 StoryVerse Ltd. All rights reserved.</p></div>
+  </div>
+</footer>
+
+<script>
+function setFreq(type, btn) {
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('[data-monthly]').forEach(el => {
+    el.textContent = type === 'annual' ? el.dataset.annual : el.dataset.monthly;
+  });
+}
+</script>
+</body>
+</html>
